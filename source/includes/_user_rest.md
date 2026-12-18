@@ -281,6 +281,8 @@ public class KtxApiExample {
     "coin_symbol": "sUSDT",// 币种
     "chain_type":"Solana", // 网络
     "general_name": "USDT" ,// 资产名称
+    "memo":"" ,// memo
+    "deposit_min":"1", // 最小充值
     "mx_uid": "de4a8cdc-6be5-3253-9f34-d2c61a89286f"
   }
 ]
@@ -452,6 +454,462 @@ public class KtxApiExample {
 | memo        | string | 否   | memo备注                                 |
 | withdraw_id | string | 否   | 自定义ID 最大长度为36 返回值会出现该字段用于幂等处理          |
 
+ 
+## 获取充值记录
+
+> Request
+
+```javascript
+let CryptoJS = require("crypto-js");
+let request = require("request");
+
+const endpoints = 'https://api.ktx.com'
+const apikey = "YOUR_API_KEY";
+const secret = "YOUR_SECRET_KEY";
+
+const param = {
+    coin:"eUSDT",
+    asset:"USDT"
+}
+
+let bodyStr = JSON.stringify(param);
+const expireTime = Date.now()+5000;
+const sign = CryptoJS.HmacSHA256(''+ expireTime + bodyStr, secret).toString();
+const url = `${endpoints}/api/v1/tf/tx/deposit/hisrec`;
+
+request.post({
+        url:url,
+        body:param,
+        json:true,
+        headers: {
+            'Content-Type': 'application/json',
+            'api-key': apikey,
+            'api-sign': sign,
+            'api-expire-time':expireTime 
+        },
+    },
+
+    function optionalCallback(err, httpResponse, body) {
+        if (err) {
+            return console.error('request failed:', err);
+        }
+        console.log(body)
+
+    });
+```
+
+```python
+import hashlib
+import hmac
+import requests
+import json
+import time
+
+END_POINT = 'https://api.ktx.com'
+API_KEY = 'YOUR_API_KEY'
+SECRET_KEY = 'YOUR_SECRET_KEY'
+
+def do_request():
+
+    param = {
+        'coin':'eUSDT',
+        'asset':'USDT'
+    }
+    body_str = json.dumps(param)
+    expire_time = str(int(time.time() * 1000) + 5000)
+    sign = hmac.new(SECRET_KEY.encode("utf-8"), ('' + expire_time + body_str).encode("utf-8"), hashlib.sha256).hexdigest()
+    path = '/api/v1/tf/tx/deposit/hisrec'
+    headers = {
+        'Content-Type': 'application/json',
+        'api-key': API_KEY,
+        'api-sign': sign,
+        'api-expire-time':expire_time 
+    }
+    resp = requests.post(END_POINT + path, json=param, headers=headers)
+    print(resp.text)
+
+
+if __name__ == '__main__':
+    do_request()
+```
+
+```java
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class KtxApiExample {
+    static final String ENDPOINT = "https://api.ktx.com";
+    static final String API_KEY = "YOUR_API_KEY";
+    static final String SECRET_KEY = "YOUR_SECRET_KEY";
+
+    public static void main(String[] args) throws Exception {
+        String path = "/api/v1/tf/tx/deposit/hisrec";
+        String bodyStr = "{\"coin\":\"eUSDT\",\"asset\":\"USDT\"}";
+        long expireTime = System.currentTimeMillis() + 5000;
+        String sign = hmacSha256("" + expireTime + bodyStr, SECRET_KEY);
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(ENDPOINT + path))
+                .header("Content-Type", "application/json")
+                .header("api-key", API_KEY)
+                .header("api-sign", sign)
+                .header("api-expire-time", String.valueOf(expireTime))
+                .POST(HttpRequest.BodyPublishers.ofString(bodyStr))
+                .build();
+        HttpResponse<String> response = HttpClient.newHttpClient()
+                .send(request, HttpResponse.BodyHandlers.ofString());
+        System.out.println(response.body());
+    }
+
+    static String hmacSha256(String data, String secret) throws Exception {
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(new SecretKeySpec(secret.getBytes(), "HmacSHA256"));
+        byte[] hash = mac.doFinal(data.getBytes());
+        StringBuilder hex = new StringBuilder();
+        for (byte b : hash) hex.append(String.format("%02x", b));
+        return hex.toString();
+    }
+}
+```
+
+> Response
+
+```json
+[
+  {
+    "id": "10086", // 记录ID
+    "amount": "100.00000000", // 充值数量
+    "coin": "USDT", // 币种名称
+    "network": "TRC20", // 链类型，查不到时为空串
+    "status": 1, // 状态 [0: 待确认 | 1: 成功 | 2: 失败]
+    "address": "TXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX", // 充值地址
+    "addressTag": "", // 标签/备注
+    "txId": "0xabc...", // 交易哈希
+    "insertTime": 1733481600000, // 创建时间戳（毫秒）
+    "completeTime": 1733481900000, // 完成时间戳（毫秒），仅成功时返回，否则为0
+    "asset": "USDT" // 资产名称
+  }
+]
+```
+
+**获取充值记录**
+
+* 请求方式 POST
+* 请求路径 /api/v1/tf/tx/deposit/hisrec
+* 权限: View
+* 请求参数
+
+
+| 参数名称 | 参数类型 | 是否必传 | 说明 |
+|--------|--------|------|------|
+| coin | string | 否 | 币种名称，如 eUSDT |
+| asset | string | 否 | 资产名称，如 USDT |
+| txId | string | 否 | 交易哈希，按 tx_id 精确匹配 |
+
+## 获取提现记录
+
+> Request
+
+```javascript
+let CryptoJS = require("crypto-js");
+let request = require("request");
+
+const endpoints = 'https://api.ktx.com'
+const apikey = "YOUR_API_KEY";
+const secret = "YOUR_SECRET_KEY";
+
+const param = {
+    coin:"eUSDT",
+    asset:"USDT"
+}
+
+let bodyStr = JSON.stringify(param);
+const expireTime = Date.now()+5000;
+const sign = CryptoJS.HmacSHA256(''+ expireTime + bodyStr, secret).toString();
+const url = `${endpoints}/api/v1/tf/tx/withdraw/hisrec`;
+
+request.post({
+        url:url,
+        body:param,
+        json:true,
+        headers: {
+            'Content-Type': 'application/json',
+            'api-key': apikey,
+            'api-sign': sign,
+            'api-expire-time':expireTime 
+        },
+    },
+
+    function optionalCallback(err, httpResponse, body) {
+        if (err) {
+            return console.error('request failed:', err);
+        }
+        console.log(body)
+
+    });
+```
+
+```python
+import hashlib
+import hmac
+import requests
+import json
+import time
+
+END_POINT = 'https://api.ktx.com'
+API_KEY = 'YOUR_API_KEY'
+SECRET_KEY = 'YOUR_SECRET_KEY'
+
+def do_request():
+
+    param = {
+        'coin':'eUSDT',
+        'asset':'USDT'
+    }
+    body_str = json.dumps(param)
+    expire_time = str(int(time.time() * 1000) + 5000)
+    sign = hmac.new(SECRET_KEY.encode("utf-8"), ('' + expire_time + body_str).encode("utf-8"), hashlib.sha256).hexdigest()
+    path = '/api/v1/tf/tx/withdraw/hisrec'
+    headers = {
+        'Content-Type': 'application/json',
+        'api-key': API_KEY,
+        'api-sign': sign,
+        'api-expire-time':expire_time 
+    }
+    resp = requests.post(END_POINT + path, json=param, headers=headers)
+    print(resp.text)
+
+
+if __name__ == '__main__':
+    do_request()
+```
+
+```java
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class KtxApiExample {
+    static final String ENDPOINT = "https://api.ktx.com";
+    static final String API_KEY = "YOUR_API_KEY";
+    static final String SECRET_KEY = "YOUR_SECRET_KEY";
+
+    public static void main(String[] args) throws Exception {
+        String path = "/api/v1/tf/tx/withdraw/hisrec";
+        String bodyStr = "{\"coin\":\"eUSDT\",\"asset\":\"USDT\"}";
+        long expireTime = System.currentTimeMillis() + 5000;
+        String sign = hmacSha256("" + expireTime + bodyStr, SECRET_KEY);
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(ENDPOINT + path))
+                .header("Content-Type", "application/json")
+                .header("api-key", API_KEY)
+                .header("api-sign", sign)
+                .header("api-expire-time", String.valueOf(expireTime))
+                .POST(HttpRequest.BodyPublishers.ofString(bodyStr))
+                .build();
+        HttpResponse<String> response = HttpClient.newHttpClient()
+                .send(request, HttpResponse.BodyHandlers.ofString());
+        System.out.println(response.body());
+    }
+
+    static String hmacSha256(String data, String secret) throws Exception {
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(new SecretKeySpec(secret.getBytes(), "HmacSHA256"));
+        byte[] hash = mac.doFinal(data.getBytes());
+        StringBuilder hex = new StringBuilder();
+        for (byte b : hash) hex.append(String.format("%02x", b));
+        return hex.toString();
+    }
+}
+```
+
+> Response
+
+```json
+[
+  {
+    "withdraw_id": "uuid-xxx", // 自定义提现ID
+    "id": "20250", // 提现记录ID
+    "amount": "50.00000000", // 提现数量
+    "coin": "USDT", // 币种名称
+    "network": "ERC20", // 链类型
+    "status": 1, // 状态 [0: 待确认 | 1: 成功 | 2: 失败]
+    "address": "0x1234...", // 提现地址
+    "memo": "", // 标签/备注
+    "txId": "0xdef...", // 交易哈希
+    "fee": 1, // 手续费
+    "applyTime": 1733481600000, // 申请时间戳（毫秒）
+    "completeTime": 1733482200000, // 完成时间戳（毫秒），仅成功时返回，否则为0
+    "asset": "USDT" // 资产名称
+  }
+]
+```
+
+**获取提现记录**
+
+* 请求方式 POST
+* 请求路径 /api/v1/tf/tx/withdraw/hisrec
+* 权限: View
+* 请求参数
+
+
+| 参数名称 | 参数类型 | 是否必传 | 说明 |
+|--------|--------|------|------|
+| coin | string | 否 | 币种名称，如 eUSDT |
+| asset | string | 否 | 资产名称，如 USDT |
+| txId | string | 否 | 交易哈希，按 tx_id 精确匹配 |
+| withdraw_id | string | 否 | 自定义提现ID |
+
+
+ 
+## 获取提现日限额
+
+> Request
+
+```javascript
+let CryptoJS = require("crypto-js");
+let request = require("request");
+
+const endpoints = 'https://api.ktx.com'
+const apikey = "YOUR_API_KEY";
+const secret = "YOUR_SECRET_KEY";
+
+const param = {
+    coin_symbol:"USDT"
+}
+
+let bodyStr = JSON.stringify(param);
+const expireTime = Date.now()+5000;
+const sign = CryptoJS.HmacSHA256(''+ expireTime + bodyStr, secret).toString();
+const url = `${endpoints}/api/v1/tf/tx/withdrawLimit`;
+
+request.post({
+        url:url,
+        body:param,
+        json:true,
+        headers: {
+            'Content-Type': 'application/json',
+            'api-key': apikey,
+            'api-sign': sign,
+            'api-expire-time':expireTime 
+        },
+    },
+
+    function optionalCallback(err, httpResponse, body) {
+        if (err) {
+            return console.error('request failed:', err);
+        }
+        console.log(body)
+
+    });
+```
+
+```python
+import hashlib
+import hmac
+import requests
+import json
+import time
+
+END_POINT = 'https://api.ktx.com'
+API_KEY = 'YOUR_API_KEY'
+SECRET_KEY = 'YOUR_SECRET_KEY'
+
+def do_request():
+
+    param = {
+        'coin_symbol':'USDT'
+    }
+    body_str = json.dumps(param)
+    expire_time = str(int(time.time() * 1000) + 5000)
+    sign = hmac.new(SECRET_KEY.encode("utf-8"), ('' + expire_time + body_str).encode("utf-8"), hashlib.sha256).hexdigest()
+    path = '/api/v1/tf/tx/withdrawLimit'
+    headers = {
+        'Content-Type': 'application/json',
+        'api-key': API_KEY,
+        'api-sign': sign,
+        'api-expire-time':expire_time 
+    }
+    resp = requests.post(END_POINT + path, json=param, headers=headers)
+    print(resp.text)
+
+
+if __name__ == '__main__':
+    do_request()
+```
+
+```java
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class KtxApiExample {
+    static final String ENDPOINT = "https://api.ktx.com";
+    static final String API_KEY = "YOUR_API_KEY";
+    static final String SECRET_KEY = "YOUR_SECRET_KEY";
+
+    public static void main(String[] args) throws Exception {
+        String path = "/api/v1/tf/tx/withdrawLimit";
+        String bodyStr = "{\"coin_symbol\":\"USDT\"}";
+        long expireTime = System.currentTimeMillis() + 5000;
+        String sign = hmacSha256("" + expireTime + bodyStr, SECRET_KEY);
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(ENDPOINT + path))
+                .header("Content-Type", "application/json")
+                .header("api-key", API_KEY)
+                .header("api-sign", sign)
+                .header("api-expire-time", String.valueOf(expireTime))
+                .POST(HttpRequest.BodyPublishers.ofString(bodyStr))
+                .build();
+        HttpResponse<String> response = HttpClient.newHttpClient()
+                .send(request, HttpResponse.BodyHandlers.ofString());
+        System.out.println(response.body());
+    }
+
+    static String hmacSha256(String data, String secret) throws Exception {
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(new SecretKeySpec(secret.getBytes(), "HmacSHA256"));
+        byte[] hash = mac.doFinal(data.getBytes());
+        StringBuilder hex = new StringBuilder();
+        for (byte b : hash) hex.append(String.format("%02x", b));
+        return hex.toString();
+    }
+}
+```
+
+> Response
+
+```json
+{
+  "coin_symbol": "USDT", // 额度计价币种
+  "limit": 1000000, // 当日提现总额度
+  "used": 25000.5 // 当日已用额度
+}
+```
+
+**获取提现日限额**
+
+* 请求方式 POST
+* 请求路径 /api/v1/tf/tx/withdrawLimit
+* 权限: View
+* 请求参数
+
+
+| 参数名称 | 参数类型 | 是否必传 | 说明 |
+|--------|--------|------|------|
+| coin_symbol | string | 否 | 返回额度的计价币种。不传或传 BTC 时以 BTC 返回；传其他币种时，limit/used 按 BTC→该币种汇率折算，coin_symbol 回显为该币种 |
 
 ## 获取钱包账户资产
 
@@ -1313,7 +1771,7 @@ public class KtxApiExample {
   "status": "accepted", // 订单状态 [accepted: 已接收 | partial-filled: 部分成交挂单中 | filled: 已成交 | cancelled: 已撤销 | rejected: 已拒绝 | partially-cancelled: 部分成交已取消]
   "executedQty": "0", // 已成交数量
   "profit": "0",    // 收益
-  "origin":0, // 强平价格标识 [当origin=-1 时代表该笔订单为强平委托]          
+  "origin":0, // 强平价格标识 [当origin=-1 时代表该笔订单为强平委托 | 当origin=-2 为ADL]       
   "brokerId":0, // 渠道ID
   "update_id":'1125899907137993336', // 更新ID
   "executedCost": "0", // 已成交价值
@@ -1355,6 +1813,21 @@ public class KtxApiExample {
 | slo_trigger       | int      | 否       | 开仓止损，需配合 slo_trigger_value 字段使用，0: 不启用，1: 启用 |
 | tpo_trigger_value | decimal  | 否       | 开仓止盈触发价格                                             |
 | slo_trigger_value | decimal  | 否       | 开仓止损触发价格                                             |
+
+* 关于订单数量 quantity 的说明
+
+quantity 在创建订单、订单详情、活动委托等接口中含义一致，均表示**基础币数量**。本平台无合约（张）概念，例如 `quantity = 0.0123` 表示 0.0123 个 BTC。
+
+下单时对 quantity 有两项独立约束，须同时满足：
+
+- 必须为 `quantityIncrement` 的整数倍。`quantityIncrement` 按交易对返回，详见合约信息接口。
+- 订单金额不得低于 `minOrderValue`（以计价币计）。按币数下单时，等价要求为 `quantity × 价格 ≥ minOrderValue`。
+
+实际最小可下单量取上述两项约束中更严格的一个。以 `quantityIncrement = 0.0001`、价格 60,000 USDT 为例，一个步长等值 6 USDT，`minOrderValue` 不起作用，最小下单量为 0.0001；若步长更小、价格更低，则 `minOrderValue` 会先起作用。
+
+若按金额下单：所传金额不得低于 `minOrderValue`，系统按成交价格换算为数量，并对齐到 `quantityIncrement`。
+
+> 上述约束仅在下单时校验，查询类接口返回的 quantity 为订单的实际数量。
 
 > 委托对象
 > 最多包含该委托的20笔成交
@@ -1494,7 +1967,7 @@ public class KtxApiExample {
   "status": "filled", // 订单状态 [accepted: 已接收 | partial-filled: 部分成交挂单中 | filled: 已成交 | cancelled: 已撤销 | rejected: 已拒绝 | partially-cancelled: 部分成交已取消]
   "executedQty": "0.01", // 已成交数量
   "profit": "0",    // 收益
-  "origin":0, // 强平价格标识 [当origin=-1 时代表该笔订单为强平委托]       
+  "origin":0, // 强平价格标识 [当origin=-1 时代表该笔订单为强平委托 | 当origin=-2 为ADL]       
   "markPrice": "10000", // 当origin=-1 代表发生强平时的标记价格
   "brokerId":0, // 渠道ID
   "update_id":'1125899907137993336', // 更新ID
@@ -1677,7 +2150,7 @@ public class KtxApiExample {
     "status": "filled", // 订单状态 [accepted: 已接收 | partial-filled: 部分成交挂单中 | filled: 已成交 | cancelled: 已撤销 | rejected: 已拒绝 | partially-cancelled: 部分成交已取消]
     "executedQty": "0.01", // 已成交数量
     "profit": "0",    // 收益
-    "origin":0, // 强平价格标识 [当origin=-1 时代表该笔订单为强平委托]          
+    "origin":0, // 强平价格标识 [当origin=-1 时代表该笔订单为强平委托 | 当origin=-2 为ADL]       
     "markPrice": "10000", // 当origin=-1 代表发生强平时的标记价格
     "brokerId":0, // 渠道ID
     "update_id":'1125899907137993336', // 更新ID
@@ -1887,7 +2360,7 @@ public class KtxApiExample {
     "status": "accepted", // 订单状态 [accepted: 已接收 | partial-filled: 部分成交挂单中 | filled: 已成交 | cancelled: 已撤销 | rejected: 已拒绝 | partially-cancelled: 部分成交已取消]
     "executedQty": "0", // 已成交数量
     "profit": "0",    // 收益
-    "origin":0, // 强平价格标识 [当origin=-1 时代表该笔订单为强平委托]          
+    "origin":0, // 强平价格标识 [当origin=-1 时代表该笔订单为强平委托 | 当origin=-2 为ADL]       
     "brokerId":0, // 渠道ID
     "update_id":'1125899907137993336', // 更新ID
     "executedCost": "0", // 已成交价值

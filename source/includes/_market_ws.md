@@ -338,6 +338,7 @@ public class KtxMarketWsExample {
   {
     "stream": "spot.BTC_USDT.order_book.20",
     "data": {
+      "s":1, // 首次推送的话有这个标记,代表全量数据
       "i": 1027024, // Update ID
       "t": "1644558642100", // Update time
       "b": [ // 买单盘
@@ -409,16 +410,18 @@ public class KtxMarketWsExample {
 ```json
 {
   "stream": "spot.BTC_USDT.trades",
-  "data": [
-    {
-      "i": 17122255, // 交易ID
-      "p": "46125.7", // 成交价格
-      "q": "0.079045", // 成交量
-      "s": 1, // Taker方向 [1: 买方吃单 | -1: 卖方吃单]
-      "t": "1628738748319" // 成交时间
-    },
-    ...
-  ]
+  "data": {
+    "s":1, // 首次推送的话有这个标记,代表全量数据
+    "e": [
+      {
+        "i": 17122255, // 交易ID
+        "p": "46125.7", // 成交价格
+        "q": "0.079045", // 成交量
+        "s": 1, // Taker方向 [1: 买方吃单 | -1: 卖方吃单]
+        "t": "1628738748319" // 成交时间
+      }
+    ]
+  }
 }
 ```
 
@@ -454,6 +457,7 @@ public class KtxMarketWsExample {
 {
   "stream": "spot.BTC_USDT.candles.1m",
   "data": {
+      "s":1, // 首次推送的话有这个标记,代表全量数据
       "t":60000, // K线周期(ms)
       "e":[
       [

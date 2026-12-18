@@ -185,28 +185,40 @@ public class KtxApiExample {
         "chain_type": "Tron (TRC20)", // 网络
         "enable_withdraw": 1, // 允许提现 [0: 不允许 | 1: 允许]
         "enable_deposit": 1, // 允许充值 [0: 不允许 | 1: 允许]
-        "original_decimals": 6 // 网络精度
+        "original_decimals": 6, // 网络精度
+        "deposit_min": "10",  // 最小充值
+        "withdraw_min": "10", // 最小提现
+        "withdraw_fee": "0.01"  // 提现手续费
       },
       {
         "coin_symbol": "eUSDT",
         "chain_type": "Ethereum (ERC20)",
         "enable_withdraw": 1, // 允许提现 [0: 不允许 | 1: 允许]
         "enable_deposit": 1, // 允许充值 [0: 不允许 | 1: 允许]
-        "original_decimals": 6
+        "original_decimals": 6,
+        "deposit_min": "10",
+        "withdraw_min": "10",
+        "withdraw_fee": "0.01"
       },
       {
         "coin_symbol": "bUSDT",
         "chain_type": "BNB Smart Chain (BEP20)",
         "enable_withdraw": 1, // 允许提现 [0: 不允许 | 1: 允许]
         "enable_deposit": 1, // 允许充值 [0: 不允许 | 1: 允许]
-        "original_decimals": 18
+        "original_decimals": 18,
+        "deposit_min": "10",
+        "withdraw_min": "10",
+        "withdraw_fee": "0.01"
       },
       {
         "coin_symbol": "sUSDT",
         "chain_type": "Solana",
         "enable_withdraw": 1, // 允许提现 [0: 不允许 | 1: 允许]
         "enable_deposit": 1, // 允许充值 [0: 不允许 | 1: 允许]
-        "original_decimals": 6
+        "original_decimals": 6,
+        "deposit_min": "10",
+        "withdraw_min": "10",
+        "withdraw_fee": "0.01"
       }
     ]
   } 
@@ -281,6 +293,7 @@ public class KtxApiExample {
 > Response
 
 ```json
+// 现货类型返回值
 [{
 	"feeMode": 0, // 手续费模式[0：统一费率]
 	"symbol": "BTC_USDT", // 交易对
@@ -301,7 +314,41 @@ public class KtxApiExample {
 	"fundingRateEx": "0", // 资金费率（扩展字段）
 	"id": 1, // ID
 	"time": "1781685210520", // 时间戳（毫秒）
-	"minOrderValue": "10" // 最小下单价值
+	"minOrderValue": "10", // 最小下单价值
+}]
+
+// 合约类型返回值
+[{
+  "feeMode": 0, // 手续费模式[0：统一费率]
+  "symbol": "BTC_USDT_SWAP", // 交易对
+  "markMethod": "Fair Price", // 标记价格计算方式
+  "markPrice": "45054.9", // 标记价格
+  "followFundingRate": 0, // 是否跟随资金费率[0：否丨1：是]
+  "makerFee": "0.0004", // Maker费率
+  "quoteInterest": "0.0006", // 报价货币利率
+  "quantityScale": 6, // 数量精度
+  "priceScale": 1, // 价格精度
+  "fundingRateEx": "0", // 资金费率（扩展字段）
+  "id": 24, // ID
+  "baseInterest": "0.0003", // 基础货币利率
+  "fundingRate": "0.0001", // 当前结算周期的资金费率
+  "predictedFundingRate": "0.0001", // 预测资金费率 
+  "prevFundingTime": "1796457600000", // 上次结算时间戳（毫秒）
+  "nextFundingTime": "1796486400000", // 下次结算时间戳（毫秒）  资金费率结算周期毫秒值= nextFundingTime -  prevFundingTime 
+  "takerFee": "0.0006", // Taker费率
+  "minOrderSize": "0.002", // 最小下单数量
+  "mini": 1, // 是否迷你合约[0：否丨1：是]
+  "quantityIncrement": "0.000001", // 数量最小增量（步长）
+  "profitSharing": "0.2", // 分润比例
+  "priceIncrement": "0.1", // 价格最小增量（步长）
+  "active": 1, // 是否启用[0：禁用丨1：启用]
+  "maxOrderValue": "10000000", // 最大下单价值
+  "market": "lpc", // 交易对市场[spot：现货丨lpc：U本位合约| forecast: 预测市场]
+  "maxOrderSize": "10000000", // 最大下单数量
+  "time": "1796461409844", // 时间戳（毫秒）
+  "minOrderValue": "0.0001", // 最小下单价值
+  "fundingRateLower":"-0.001875", // 资金费率上限
+  "fundingRateUpper":"0.001875", // 资金费率下限
 }]
 ```
 
@@ -320,6 +367,89 @@ public class KtxApiExample {
 * Data source
 
   Cache
+
+## 获取资金费率历史
+
+> Request
+
+```javascript
+let request = require("request");
+const endPoint = 'https://api.ktx.com/api';
+const url = `${endPoint}/v1/products/fundingRateList?symbol=BTC_USDT_SWAP`
+request.get(url,
+        function optionalCallback(err, httpResponse, body) {
+          if (err) {
+            return console.error('failed:', err);
+          }
+
+          console.log(body)
+
+        });
+```
+
+```python
+import requests
+
+END_POINT = 'https://api.ktx.com/api';
+
+def do_request():
+    path = '/v1/products/fundingRateList?symbol=BTC_USDT_SWAP'
+    resp = requests.get(END_POINT + path)
+    print(resp.text)
+  
+if __name__ == '__main__':
+    do_request()
+```
+
+```java
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class KtxApiExample {
+    static final String ENDPOINT = "https://api.ktx.com/api";
+
+    public static void main(String[] args) throws Exception {
+        String path = "/v1/products/fundingRateList?symbol=BTC_USDT_SWAP";
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(ENDPOINT + path))
+                .GET()
+                .build();
+        HttpResponse<String> response = HttpClient.newHttpClient()
+                .send(request, HttpResponse.BodyHandlers.ofString());
+        System.out.println(response.body());
+    }
+}
+```
+
+> Response
+
+```json
+// 资金费率历史（按结算时间倒序，最多返回最近 90 个结算周期）
+[{
+"markPrice": "50589", // 该周期结算时的标记价格
+"predictedFundingRate": "0.0001", // 预测资金费率
+"nextFundingTime": "1796400000000", // 下一结算周期时间戳（毫秒）
+"fundingTime": "1796371200000", // 本周期资金费率结算时间戳（毫秒）
+"fundingRate": "0.0001" // 本周期实际结算的资金费率
+},
+...
+]
+```
+
+**获取资金费率历史**
+
+* 请求方式 GET
+* 请求路径 /v1/products/fundingRateList
+* 请求参数
+
+
+| 参数名称   | 参数类型 | 是否必传 | 说明                                                     |
+|--------|----------|------|--------------------------------------------------------|
+| symbol | string   |  是   | 合约交易对代码，如 BTC_USDT_SWAP、ETH_USDT_SWAP |
+
+* 返回该合约交易对最近 90 个结算周期的资金费率历史，按 fundingTime 倒序排列
 
 ## 获取合约交易对杠杆和档位信息
 
