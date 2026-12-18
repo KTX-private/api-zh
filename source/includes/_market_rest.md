@@ -347,8 +347,8 @@ public class KtxApiExample {
   "maxOrderSize": "10000000", // 最大下单数量
   "time": "1796461409844", // 时间戳（毫秒）
   "minOrderValue": "0.0001", // 最小下单价值
-  "fundingRateLower":"-0.001875", // 资金费率上限
-  "fundingRateUpper":"0.001875", // 资金费率下限
+  "fundingRateLower":"-0.001875", // 资金费率下限
+  "fundingRateUpper":"0.001875", // 资金费率上限
 }]
 ```
 
