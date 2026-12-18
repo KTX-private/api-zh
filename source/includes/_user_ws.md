@@ -319,7 +319,7 @@ wss://u-stream.ktx.com
       "status": "filled", // 订单状态 [accepted: 已接收 | partial-filled: 部分成交挂单中 | filled: 已成交 | cancelled: 已撤销 | rejected: 已拒绝 | partially-cancelled: 部分成交已取消]
       "executedQty": "0.01", // 已成交数量
       "profit": "0",    // 收益
-      "origin":0, // 强平价格标识 [当origin=-1 时代表该笔订单为强平委托]
+      "origin":0, // 强平价格标识 [当origin=-1 时代表该笔订单为强平委托 | 当origin=-2 为ADL]       
       "markPrice": "10000", // 当origin=-1 代表发生强平时的标记价格
       "brokerId":0, // 渠道ID
       "update_id":'1125899907137993336', // 更新ID
